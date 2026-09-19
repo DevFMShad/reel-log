@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#0e0e13; --card:#1c1c26; --line:#2b2b37; --text:#f3f1ea; --dim:#9a96a6; --gold:#d9a63e; --teal:#4ec5b7; }
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;min-height:100vh;}
+.sprockets{height:14px;background-image:radial-gradient(circle,var(--bg) 3px,var(--line) 3.5px,var(--line) 4px,transparent 4.5px);background-size:22px 14px;background-repeat:repeat-x;opacity:.6;}
+.wrap{max-width:920px;margin:0 auto;padding:36px 20px 70px;}
+header{margin-bottom:26px;}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+h1{font-family:'Bebas Neue',Impact,sans-serif;font-size:3.2rem;letter-spacing:.03em;margin:0;line-height:1;background:linear-gradient(90deg,var(--gold),#f0d68a);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.tag{color:var(--dim);font-size:.95rem;margin-top:6px;max-width:46ch;line-height:1.4;}
+.keybtn{background:none;border:1px solid var(--line);color:var(--dim);padding:8px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;white-space:nowrap;}
+.keybtn:hover{border-color:var(--gold);color:var(--text);}
+.banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;border-radius:6px;font-size:.85rem;color:var(--dim);margin-top:16px;line-height:1.5;}
+.banner b{color:var(--text);}
+form{display:flex;gap:10px;margin-top:22px;max-width:640px;}
+input[type=text]{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);padding:13px 16px;border-radius:8px;font-size:.95rem;font-family:'Inter',sans-serif;}
+input[type=text]:focus{outline:2px solid var(--gold);outline-offset:1px;}
+button.submit{background:var(--gold);color:#1a1204;border:0;padding:0 22px;border-radius:8px;font-weight:600;font-size:.92rem;cursor:pointer;font-family:'Inter',sans-serif;}
+button.submit:disabled{opacity:.6;cursor:default;}
+button.submit:hover:not(:disabled){background:#e6b757;}
+.stat{color:var(--dim);font-size:.82rem;margin-top:12px;min-height:1.2em;}
+.toast{display:inline-block;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:6px;font-size:.8rem;color:var(--dim);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:28px;}
+.empty{color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:40px 20px;text-align:center;margin-top:28px;font-size:.9rem;}
+.card{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;}
+.swatch{flex:0 0 88px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:2.3rem;color:rgba(0,0,0,.75);overflow:hidden;}
+.swatch img{width:100%;height:100%;object-fit:cover;display:block;}
+.perf{width:0;border-left:2px dashed rgba(255,255,255,.22);position:relative;}
+.perf::before,.perf::after{content:"";position:absolute;left:-6px;width:12px;height:12px;border-radius:50%;background:var(--bg);}
+.perf::before{top:-1px;} .perf::after{bottom:-1px;}
+.body{padding:13px 15px;flex:1;min-width:0;}
+.kind{font-size:.66rem;color:var(--dim);letter-spacing:.02em;}
+.title{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;line-height:1.05;margin:2px 0 5px;letter-spacing:.01em;}
+.seasons{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+.chip{font-size:.68rem;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);}
+.blurb{font-size:.8rem;color:var(--dim);line-height:1.3;margin:0 0 6px;}
+.genres{font-size:.68rem;color:var(--accent,var(--gold));}
+.del{position:absolute;top:6px;right:8px;opacity:0;background:none;border:0;color:var(--dim);cursor:pointer;font-size:1rem;padding:2px 5px;}
+.card:hover .del{opacity:1;}
+.card.new{animation:print .5s ease-out;}
+@keyframes print{from{opacity:0;transform:translateY(-14px) rotate(-1deg);}to{opacity:1;transform:none;}}
+.card.pulse{animation:pulse .5s ease;}
+@keyframes pulse{0%,100%{border-color:var(--line);}50%{border-color:var(--accent,var(--gold));}}
+</style>
+</head>
+<body>
+<div class="sprockets"></div>
+<div class="wrap">
+  <header>
+    <div class="headrow">
+      <div>
+        <h1>REEL LOG</h1>
+        <p class="tag">Every movie and show you've watched, stamped and filed. Seasons of the same show stack onto one ticket.</p>
+      </div>
+      <button class="keybtn" id="keyBtn">TMDb API key</button>
+    </div>
+    <div class="banner" id="keyBanner" style="display:none">
+      Add a free <b>TMDb</b> API key (themoviedb.org → Settings → API, takes ~2 minutes) to pull real posters, correct years and genres automatically. Without a key, titles still get saved, just without artwork. Click "TMDb API key" above to add yours — it's stored only in this browser.
+    </div>
+    <form id="addForm">
+      <input type="text" id="titleInput" placeholder='Try "Dune Part Two" or "The Bear season 3"' autocomplete="off">
+      <button type="submit" class="submit" id="addBtn">Log it</button>
+    </form>
+    <div class="stat" id="statLine"></div>
+  </header>
+  <div id="empty" class="empty">No stubs printed yet. Type a title above to start your reel.</div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+// ---- Plain client-side app. No external runtime dependency. ----
+// Persistence: localStorage. Lookup: TMDb public API (your own free key, stored locally).
+const GENRE_MOVIE = {28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Sci-Fi',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western'};
+const GENRE_TV = {10759:'Action',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',10762:'Kids',9648:'Mystery',10763:'News',10764:'Reality',10765:'Sci-Fi',10766:'Soap',10767:'Talk',10768:'Politics',37:'Western'};
+const STORE_KEY='reelLogItems', API_KEY_STORE='reelLogTmdbKey';
+
+let items = [];
+
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function initial(t){return (t||'?').trim().charAt(0).toUpperCase();}
+function accentOf(it){return it.kind==='series' ? '#4ec5b7' : '#d9a63e';}
+function keyOf(t){return (t||'').trim().toLowerCase();}
+function getApiKey(){ return localStorage.getItem(API_KEY_STORE) || ''; }
+
+function loadItems(){
+  try{ items = JSON.parse(localStorage.getItem(STORE_KEY)||'[]').sort((a,b)=>b.addedAt-a.addedAt); }
+  catch(e){ items = []; }
+}
+function saveItems(){ localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+
+function showToast(msg){
+  const el = document.getElementById('statLine');
+  const prev = el.dataset.base || '';
+  el.innerHTML = '<span class="toast">'+esc(msg)+'</span>';
+  setTimeout(()=>{ el.innerHTML = prev; }, 2600);
+}
+
+function parseSeasonAndTitle(raw){
+  const m = raw.match(/season\s*(\d+)|(?:^|\s)s(\d{1,2})\b/i);
+  const season = m ? parseInt(m[1]||m[2],10) : null;
+  let title = raw.replace(/season\s*\d+/i,'').replace(/\bs\d{1,2}\b/i,'').trim().replace(/\s+/g,' ');
+  return {season, title: title || raw};
+}
+
+async function tmdbLookup(raw){
+  const key = getApiKey();
+  const {season, title:q} = parseSeasonAndTitle(raw);
+  if(!key) return {title:q, year:null, kind: season?'series':'movie', season, genres:[], blurb:'', poster:null, tmdbId:null};
+  try{
+    const res = await fetch('https://api.themoviedb.org/3/search/multi?api_key='+encodeURIComponent(key)+'&query='+encodeURIComponent(q)+'&include_adult=false');
+    if(!res.ok) throw new Error('tmdb_error');
+    const data = await res.json();
+    const hit = (data.results||[]).find(r=>r.media_type==='movie'||r.media_type==='tv');
+    if(!hit) return {title:q, year:null, kind: season?'series':'movie', season, genres:[], blurb:'', poster:null, tmdbId:null};
+    const kind = hit.media_type==='tv' ? 'series' : 'movie';
+    const title = hit.title || hit.name || q;
+    const yearStr = (hit.release_date||hit.first_air_date||'');
+    const year = yearStr ? parseInt(yearStr.slice(0,4),10) : null;
+    const genreMap = kind==='series' ? GENRE_TV : GENRE_MOVIE;
+    const genres = (hit.genre_ids||[]).map(id=>genreMap[id]).filter(Boolean).slice(0,3);
+    return {
+      tmdbId: hit.id, title, year, kind, season: kind==='series'?season:null,
+      genres, blurb:(hit.overview||'').slice(0,140),
+      poster: hit.poster_path ? ('https://image.tmdb.org/t/p/w342'+hit.poster_path) : null
+    };
+  }catch(e){
+    showToast("Couldn't reach TMDb — added without artwork.");
+    return {title:q, year:null, kind: season?'series':'movie', season, genres:[], blurb:'', poster:null, tmdbId:null};
+  }
+}
+
+function mergeItem(p){
+  let existing = p.tmdbId
+    ? items.find(it=>it.tmdbId===p.tmdbId)
+    : items.find(it=>keyOf(it.title)===keyOf(p.title));
+  if(existing){
+    if(p.kind==='series'){
+      const seasons = new Set(existing.seasons||[]);
+      if(p.season) seasons.add(p.season);
+      existing.seasons = [...seasons].sort((a,b)=>a-b);
+      existing.poster = existing.poster || p.poster;
+      existing.year = existing.year ?? p.year;
+      if(!existing.genres||!existing.genres.length) existing.genres = p.genres;
+      if(!existing.blurb) existing.blurb = p.blurb;
+      saveItems(); render(existing.id);
+    } else {
+      showToast('Already on your reel.');
+      render(existing.id);
+    }
+    return;
+  }
+  const it = {
+    id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    title:p.title, year:p.year, kind:p.kind==='series'?'series':'movie',
+    seasons: p.kind==='series' ? (p.season?[p.season]:[]) : [],
+    genres:p.genres||[], blurb:p.blurb||'', poster:p.poster||null,
+    tmdbId:p.tmdbId||null, addedAt:Date.now()
+  };
+  items.unshift(it);
+  saveItems();
+  render(it.id, true);
+}
+
+function deleteItem(id){ items = items.filter(it=>it.id!==id); saveItems(); render(); }
+
+function render(flashId, isNew){
+  const grid = document.getElementById('grid');
+  document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+  grid.innerHTML = items.map(it=>{
+    const accent = accentOf(it);
+    const swatch = it.poster ? '<img src="'+it.poster+'" alt="">' : esc(initial(it.title));
+    const seasonsHtml = it.kind==='series'
+      ? (it.seasons&&it.seasons.length ? '<div class="seasons">'+it.seasons.map(s=>'<span class="chip">S'+s+'</span>').join('')+'</div>' : '<div class="seasons"><span class="chip">Series</span></div>')
+      : '';
+    return '<div class="card'+(it.id===flashId?(isNew?' new':' pulse'):'')+'" style="--accent:'+accent+'">'
+      + '<button class="del" onclick="deleteItem(\''+it.id+'\')" title="Remove">&times;</button>'
+      + '<div class="swatch" style="background:'+(it.poster?'#000':'linear-gradient(160deg,'+accent+',#00000055),'+accent)+'">'+swatch+'</div>'
+      + '<div class="perf"></div>'
+      + '<div class="body">'
+        + '<div class="kind">'+(it.kind==='series'?'SERIES':'MOVIE')+(it.year?' · '+it.year:'')+'</div>'
+        + '<div class="title">'+esc(it.title)+'</div>'
+        + seasonsHtml
+        + (it.blurb?'<p class="blurb">'+esc(it.blurb)+'</p>':'')
+        + (it.genres&&it.genres.length?'<div class="genres">'+it.genres.map(esc).join(' · ')+'</div>':'')
+      + '</div></div>';
+  }).join('');
+  const movies = items.filter(i=>i.kind==='movie').length;
+  const series = items.filter(i=>i.kind==='series').length;
+  const line = items.length ? (movies+' movie'+(movies!==1?'s':'')+' · '+series+' series logged') : '';
+  const stat = document.getElementById('statLine');
+  stat.dataset.base = line; stat.textContent = line;
+}
+
+document.getElementById('keyBtn').addEventListener('click', ()=>{
+  const cur = getApiKey();
+  const val = prompt('Paste your free TMDb API key (from themoviedb.org → Settings → API):', cur);
+  if(val!==null){
+    localStorage.setItem(API_KEY_STORE, val.trim());
+    document.getElementById('keyBanner').style.display = val.trim() ? 'none' : 'block';
+  }
+});
+
+document.getElementById('addForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const input = document.getElementById('titleInput');
+  const btn = document.getElementById('addBtn');
+  const raw = input.value.trim();
+  if(!raw) return;
+  btn.disabled = true; btn.textContent = 'Printing…';
+  try{
+    const parsed = await tmdbLookup(raw);
+    mergeItem(parsed);
+    input.value = '';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Log it';
+    input.focus();
+  }
+});
+
+loadItems();
+render();
+if(!getApiKey()) document.getElementById('keyBanner').style.display = 'block';
+</script>
+</body>
+</html>
